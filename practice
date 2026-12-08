@@ -1,0 +1,128 @@
+CREATE DATABASE StudentManagement;
+USE StudentManagement;
+
+CREATE TABLE Students (
+    student_id INT PRIMARY KEY,
+    student_name VARCHAR(50),
+    age INT,
+    department VARCHAR(50),
+    city VARCHAR(50)
+);
+
+CREATE TABLE Marks (
+    mark_id INT PRIMARY KEY,
+    student_id INT,
+    subject VARCHAR(50),
+    marks INT,
+    FOREIGN KEY (student_id) REFERENCES Students(student_id)
+);
+
+INSERT INTO Students VALUES
+(101, 'Arun', 21, 'CSE', 'Chennai'),
+(102, 'Priya', 20, 'IT', 'Bangalore'),
+(103, 'Kumar', 22, 'CSE', 'Chennai'),
+(104, 'Divya', 21, 'ECE', 'Coimbatore'),
+(105, 'Rahul', 20, 'IT', 'Chennai'),
+(106, 'Sneha', 22, 'ECE', 'Bangalore');
+
+INSERT INTO Marks VALUES
+(1, 101, 'SQL', 85),
+(2, 102, 'SQL', 92),
+(3, 103, 'SQL', 76),
+(4, 104, 'SQL', 88),
+(5, 105, 'SQL', 65),
+(6, 106, 'SQL', 95),
+(7, 101, 'Python', 90),
+(8, 102, 'Python', 86),
+(9, 103, 'Python', 80),
+(10, 104, 'Python', 78),
+(11, 105, 'Python', 72),
+(12, 106, 'Python', 91);
+
+SELECT * FROM Students;
+
+SELECT * FROM Marks;
+
+SELECT student_name, department
+FROM Students;
+
+SELECT * FROM Students
+WHERE department = 'CSE';
+
+SELECT * FROM Students
+WHERE city = 'Chennai';
+
+SELECT * FROM Marks
+WHERE marks > 80;
+
+SELECT AVG(marks) AS average_marks
+FROM Marks;
+
+SELECT MAX(marks) AS highest_marks
+FROM Marks;
+
+SELECT MIN(marks) AS lowest_marks
+FROM Marks;
+
+SELECT COUNT(*) AS total_students
+FROM Students;
+
+SELECT student_id, AVG(marks) AS average_marks
+FROM Marks
+GROUP BY student_id;
+
+SELECT student_id, SUM(marks) AS total_marks
+FROM Marks
+GROUP BY student_id;
+
+SELECT student_id, AVG(marks) AS average_marks
+FROM Marks
+GROUP BY student_id
+HAVING AVG(marks) > 80;
+
+SELECT s.student_name, m.subject, m.marks
+FROM Students s
+INNER JOIN Marks m
+ON s.student_id = m.student_id;
+
+SELECT s.student_name, SUM(m.marks) AS total_marks
+FROM Students s
+JOIN Marks m
+ON s.student_id = m.student_id
+GROUP BY s.student_id, s.student_name;
+
+SELECT s.student_name, m.subject, m.marks,
+CASE
+    WHEN m.marks >= 90 THEN 'A'
+    WHEN m.marks >= 80 THEN 'B'
+    WHEN m.marks >= 70 THEN 'C'
+    WHEN m.marks >= 60 THEN 'D'
+    ELSE 'F'
+END AS grade
+FROM Students s
+JOIN Marks m
+ON s.student_id = m.student_id;
+
+SELECT s.student_name, m.marks
+FROM Students s
+JOIN Marks m
+ON s.student_id = m.student_id
+WHERE m.marks = (
+    SELECT MAX(marks)
+    FROM Marks
+);
+
+SELECT s.student_name, m.subject, m.marks,
+DENSE_RANK() OVER (
+    PARTITION BY m.subject
+    ORDER BY m.marks DESC
+) AS subject_rank
+FROM Students s
+JOIN Marks m
+ON s.student_id = m.student_id;
+
+UPDATE Students
+SET city = 'Chennai'
+WHERE student_id = 102;
+
+SELECT * FROM Students;
